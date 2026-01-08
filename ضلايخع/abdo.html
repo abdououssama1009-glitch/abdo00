@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abdou IA | Nexus</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --neon-purple: #bc13fe;
+            --neon-cyan: #00ffff;
+            --bg-deep: #010206;
+        }
+
+        body, html {
+            background-color: var(--bg-deep);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0; height: 100vh; overflow: hidden;
+        }
+
+        /* خلفية نيون وشبكة ديناميكية */
+        .master-bg {
+            position: fixed; inset: 0; z-index: -1;
+            background: radial-gradient(circle at center, #0a1120 0%, #010206 100%);
+        }
+        .neon-grid {
+            position: absolute; inset: 0;
+            background-image: linear-gradient(to right, rgba(188, 19, 254, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(188, 19, 254, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .page { display: none; height: 100vh; width: 100vw; position: absolute; }
+        .page.active { display: flex; animation: fadeIn 0.5s ease-out; }
+
+        @keyframes fadeIn { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
+
+        /* بطاقة تسجيل الدخول (Identity Access) */
+        .login-card {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--neon-purple);
+            border-radius: 30px; padding: 45px; width: 400px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(188, 19, 254, 0.3), inset 0 0 20px rgba(188, 19, 254, 0.1);
+            backdrop-filter: blur(15px);
+        }
+
+        .neon-input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(188, 19, 254, 0.3);
+            border-radius: 12px; padding: 14px; width: 100%;
+            margin-bottom: 15px; color: white; outline: none; transition: 0.3s;
+        }
+        .neon-input:focus { border-color: var(--neon-purple); box-shadow: 0 0 15px var(--neon-purple); }
+
+        /* أزرار النيون */
+        .btn-authorise {
+            background: var(--neon-purple); color: white;
+            width: 100%; padding: 16px; border-radius: 15px;
+            font-weight: 900; text-transform: uppercase; letter-spacing: 2px;
+            box-shadow: 0 0 25px var(--neon-purple); transition: 0.3s;
+            margin-bottom: 15px; cursor: pointer;
+        }
+        .btn-authorise:hover { filter: brightness(1.2); transform: scale(1.02); }
+
+        .btn-skip {
+            background: transparent;
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            width: 100%; padding: 12px; border-radius: 12px;
+            font-size: 11px; font-weight: bold; text-transform: uppercase;
+            letter-spacing: 3px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.1);
+        }
+        .btn-skip:hover {
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow: 0 0 25px var(--neon-cyan);
+            text-shadow: 0 0 5px var(--neon-cyan);
+        }
+
+        /* واجهة المحادثة */
+        .sidebar {
+            width: 280px; background: rgba(0,0,0,0.8);
+            border-right: 1px solid var(--neon-cyan);
+            padding: 25px; display: flex; flex-direction: column;
+        }
+        .chat-dock {
+            width: 750px; background: rgba(0,0,0,0.6);
+            border: 2px solid var(--neon-cyan); border-radius: 20px;
+            padding: 12px 25px; display: flex; align-items: center; gap: 15px;
+            box-shadow: 0 0 30px var(--neon-cyan);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="master-bg"><div class="neon-grid"></div></div>
+
+    <section id="login-page" class="page active items-center justify-center">
+        <div class="login-card">
+            <div class="w-16 h-16 border-2 border-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-[0_0_20px_#bc13fe]">
+                <i class="fas fa-fingerprint text-purple-400 text-3xl"></i>
+            </div>
+            
+            <h2 class="text-xl font-black mb-8 uppercase tracking-[0.3em] text-white">Identity Access</h2>
+            
+            <input type="text" placeholder="Username" class="neon-input">
+            <input type="password" placeholder="Secure Token" class="neon-input">
+
+            <button onclick="navTo('chat-page')" class="btn-authorise">Authorise</button>
+            
+            <button onclick="navTo('chat-page')" class="btn-skip">
+                <i class="fas fa-bolt mr-2"></i> Skip to Agent
+            </button>
+        </div>
+    </section>
+
+    <section id="chat-page" class="page flex-row">
+        <aside class="sidebar">
+            <div class="flex items-center gap-3 mb-10">
+                <div class="w-10 h-10 border border-cyan-500 rounded-lg flex items-center justify-center shadow-[0_0_10px_#00ffff]">
+                    <i class="fas fa-robot text-cyan-400"></i>
+                </div>
+                <div class="font-bold text-xs uppercase tracking-tighter">Abdou Agent<br><span class="text-cyan-600 text-[8px]">Protocol Active</span></div>
+            </div>
+
+            <button onclick="startNewChat()" class="bg-cyan-500 text-black p-3 rounded-xl font-black text-[10px] mb-6 shadow-[0_0_15px_#00ffff] uppercase">
+                + New Protocol
+            </button>
+
+            <div id="history-container" class="flex-1 overflow-y-auto space-y-2">
+                </div>
+
+            <div class="mt-auto flex items-center gap-3 bg-purple-900/10 p-3 rounded-2xl border border-purple-500/20">
+                <img src="IAMGES/607137629_1597794248040975_5489740052800387179_n.jpg" onerror="this.src='https://api.dicebear.com/7.x/identicon/svg?seed=Abdou'" class="w-10 h-10 rounded-lg border border-purple-500 object-cover">
+                <div>
+                    <div class="text-[10px] font-black uppercase">Abdullah Belalia</div>
+                    <div class="text-[8px] text-gray-500 uppercase">Larbaa </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col items-center justify-between py-12">
+            <div class="text-[10px] tracking-[1.5em] text-cyan-500/20 font-bold uppercase">-- Secure Channel Established --</div>
+            
+            <div id="chat-content" class="flex-1 w-full max-w-3xl overflow-y-auto p-6">
+                </div>
+
+            <div class="chat-dock">
+                <input type="text" placeholder="Initialize command protocol..." class="bg-transparent flex-1 outline-none text-sm text-cyan-100">
+                <i class="fas fa-microphone text-gray-500 hover:text-cyan-400 cursor-pointer"></i>
+                <div class="w-10 h-10 bg-cyan-500 rounded-xl flex items-center justify-center text-black shadow-lg shadow-cyan-500/50 cursor-pointer">
+                    <i class="fas fa-paper-plane text-xs"></i>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <script>
+        function navTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function startNewChat() {
+            const container = document.getElementById('history-container');
+            const id = Date.now();
+            const item = document.createElement('div');
+            item.className = "flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/5 hover:border-cyan-500/50 transition cursor-pointer group";
+            item.innerHTML = `
+                <span class="text-[10px] font-bold text-gray-400 group-hover:text-cyan-400"><i class="fas fa-terminal mr-2"></i>Protocol_${id.toString().slice(-4)}</span>
+                <i class="fas fa-trash-alt text-[10px] text-gray-700 hover:text-red-500" onclick="this.parentElement.remove()"></i>
+            `;
+            container.prepend(item);
+        }
+    </script>
+</body>
+</html>
